@@ -1,0 +1,2 @@
+# Files the README has you create, holding the database password, encryption key and auth secret: never committed.
+.env
