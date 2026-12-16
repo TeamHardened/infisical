@@ -27,6 +27,8 @@ ansible-vault encrypts secrets at rest, but the vault password itself must be di
 > [!NOTE]
 > Teams with more complex requirements (multi-environment promotion, dynamic database credentials, hardware security module backends) should evaluate [HashiCorp Vault 🡽](https://www.vaultproject.io) instead. Vault needs an "unseal" procedure every time its process restarts, and operating it reliably is a significant commitment. For a single admin or small team, Infisical is the lower-friction path.
 
+> **About this repository.** A hardened baseline for Infisical, a self-hosted secrets manager, usable on its own on any host with Docker or Podman, behind any BunkerWeb (import [template.json](template.json), a BunkerWeb community template). It is one of the samples of [TeamHardened 🡽](https://codefloe.com/TeamHardened/TeamHardened), which runs it as a rootless project in an account of its own, with firewall rules for that account and updates that roll back on failure; nothing here needs it. Versions are tagged (`v1.0.0`, …) and listed in [CHANGELOG.md](CHANGELOG.md).
+
 ## At a glance
 
 | Fact        | Value                         |
@@ -38,7 +40,7 @@ ansible-vault encrypts secrets at rest, but the vault password itself must be di
 
 ## Prerequisites
 
-**Container runtime.** This stack is written for Docker Compose (`docker compose`) on a root Docker daemon. If this machine is provisioned by this playbook, it runs Compose projects rootless (on Podman by default, or Docker), so either first adapt the stack as [Writing Compose files for a rootless host](../../roles/projects/README.md#writing-compose-files-for-a-rootless-host) describes (ports below 1024, host networking and kernel tuning are what usually need changes), or give the machine `container_platform: docker_root` (in `host_vars/<host>.yml`) and run the stack yourself on the root daemon that mode installs, opening its ports with UFW route rules ([docker](../../roles/docker/README.md#published-ports)).
+**Container runtime.** This stack is written for Docker Compose (`docker compose`) on a root Docker daemon. If this machine is provisioned by TeamHardened, it runs Compose projects rootless (on Podman by default, or Docker), so either first adapt the stack as [Writing Compose files for a rootless host 🡽](https://codefloe.com/TeamHardened/TeamHardened/src/branch/master/roles/projects/README.md#writing-compose-files-for-a-rootless-host) describes (ports below 1024, host networking and kernel tuning are what usually need changes), or give the machine `container_platform: docker_root` (in `host_vars/<host>.yml`) and run the stack yourself on the root daemon that mode installs, opening its ports with UFW route rules ([docker 🡽](https://codefloe.com/TeamHardened/TeamHardened/src/branch/master/roles/docker/README.md#published-ports)).
 
 - Docker Engine 24+ and the Compose plugin on the server running Infisical
 - The `infisical` CLI on every machine that runs Ansible (Ansible controller
@@ -53,7 +55,7 @@ ansible-vault encrypts secrets at rest, but the vault password itself must be di
 
 ## Install
 
-**1. Copy this directory into a git repo the server can run.**
+**1. Clone this repository onto the server.**
 
 **2. Create the environment file:**
 
@@ -122,11 +124,11 @@ projects:
       upstream_port: 20080
 ```
 
-The host then applies [template.json](template.json) with every update, under the same rules as a project's labels ([projects role](../../roles/projects/README.md#waf-settings-from-the-projects-template)). With a BunkerWeb of your own instead, import the template as the community templates' [installation guide 🡽](https://github.com/bunkerity/bunkerweb-templates#install) describes, then set `SERVER_NAME` and `REVERSE_PROXY_HOST`.
+The host then applies [template.json](template.json) with every update, under the same rules as a project's labels ([projects role 🡽](https://codefloe.com/TeamHardened/TeamHardened/src/branch/master/roles/projects/README.md#waf-settings-from-the-projects-template)). With a BunkerWeb of your own instead, import the template as the community templates' [installation guide 🡽](https://github.com/bunkerity/bunkerweb-templates#install) describes, then set `SERVER_NAME` and `REVERSE_PROXY_HOST`.
 
 ## Settings
 
-[template.json](template.json) gives the site these BunkerWeb settings, on top of the WAF's defaults (on a provisioned host, [the host's](../../roles/common/defaults/main/waf.yml)):
+[template.json](template.json) gives the site these BunkerWeb settings, on top of the WAF's defaults (on a provisioned host, [the host's 🡽](https://codefloe.com/TeamHardened/TeamHardened/src/branch/master/roles/common/defaults/main/waf.yml)):
 
 - `USE_ANTIBOT` (`no`): the `infisical` CLI, the SDKs and CI runners call the API and cannot solve a JavaScript challenge. The rate limits and bans still apply.
 - `ALLOWED_METHODS` (`GET|POST|HEAD|PUT|PATCH|DELETE|OPTIONS`): the methods of Infisical's REST API.
